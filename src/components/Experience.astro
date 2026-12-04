@@ -1,0 +1,25 @@
+---
+import { experience } from "../data/site";
+---
+
+<section id="experience" class="section border-t border-hair">
+  <div class="wrap">
+    <h2 class="h2">Experience. <span class="text-muted-foreground">Production systems at a Fortune 500.</span></h2>
+    <ol class="mt-12 flex flex-col gap-6">
+      {experience.map((e) => (
+        <li class="card card--lift grid gap-4 lg:grid-cols-12 lg:gap-6">
+          <div class="lg:col-span-4">
+            <h3 class="h3">{e.title}</h3>
+            <p class="mt-1 text-base">{e.company}</p>
+            <p class="label mt-1">{e.dates}</p>
+          </div>
+          <ul class="flex flex-col gap-3 text-base lg:col-span-8">
+            {e.bullets.map((b) => (
+              <li class="flex gap-3"><span aria-hidden="true" class="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink"></span>{b}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

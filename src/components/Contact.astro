@@ -1,0 +1,14 @@
+---
+import { person } from "../data/site";
+---
+
+<section id="contact" class="bg-ink py-24 text-white sm:py-32">
+  <div class="wrap flex flex-col items-start gap-8">
+    <h2 class="h2 max-w-[18ch]" style="font-size: clamp(2.25rem, 4vw + 1rem, 4.5rem)">Contact me about a role or a project</h2>
+    <p class="lead text-white/85">Email is the fastest way. LinkedIn works too.</p>
+    <div class="btn-row">
+      <a class="btn btn--primary !border-mint" href="#contact" data-contact-open>Email me</a>
+      <a class="btn !border-white/60 text-white hover:!bg-white hover:!text-ink" href={person.linkedin} target="_blank" rel="noopener noreferrer">Message me on LinkedIn</a>
+    </div>
+  </div>
+</section>

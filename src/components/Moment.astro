@@ -1,0 +1,28 @@
+---
+const text = "I ship the smallest useful version, learn from real users, and keep it running.";
+const words = text.split(" ");
+---
+
+<section aria-label="Approach" class="py-24 sm:py-32" data-moment>
+  <div class="wrap">
+    <p class="h2 max-w-[22ch] sm:max-w-[28ch] lg:max-w-[34ch]" style="font-size: clamp(2rem, 3.6vw + 0.8rem, 4rem)">
+      {words.map((w) => <><span class="moment-word">{w}</span>{" "}</>)}
+    </p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-moment]");
+  const words = Array.from(document.querySelectorAll<HTMLElement>(".moment-word"));
+  function update() {
+    if (!root) return;
+    const r = root.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.55)));
+    const n = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle("is-on", i < n));
+  }
+  update();
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+</script>

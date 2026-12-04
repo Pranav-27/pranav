@@ -1,0 +1,28 @@
+---
+import { experience, resume } from "../data/site";
+---
+
+<section id="resume" class="section border-t border-hair">
+  <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-6">
+    <div class="flex flex-col items-start gap-6 lg:col-span-5">
+      <h2 class="h2">Resume</h2>
+      <p class="lead">{resume.summary}</p>
+      <div class="btn-row w-full">
+        <a class="btn btn--primary" href="/resume">Read my resume</a>
+      </div>
+    </div>
+    <div class="card lg:col-span-7">
+      <ul class="flex flex-col divide-y divide-hair">
+        {experience.map((e) => (
+          <li class="flex flex-col justify-between gap-1 py-4 first:pt-0 sm:flex-row sm:items-baseline">
+            <span class="text-base font-medium">{e.title}, {e.company}</span>
+            <span class="label">{e.dates}</span>
+          </li>
+        ))}
+        <li class="flex flex-col justify-between gap-1 pt-4 sm:flex-row sm:items-baseline">
+          <span class="text-base font-medium">{resume.education}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>

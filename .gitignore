@@ -22,3 +22,16 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# local design skill state
+.taste-skill/
+
+# other local env files
+.env.*
+!.env.example
+
+# local Claude Code settings
+.claude/settings.local.json
+
+# third-party agent skills (source recorded in skills-lock.json)
+.agents/
