@@ -1,0 +1,15 @@
+---
+import { person, nav } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-hair py-10">
+  <div class="wrap flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+    <p class="text-base">{person.name}, {year}</p>
+    <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-2 text-base">
+      {nav.map((n) => <a class="link" href={n.href}>{n.label}</a>)}
+      <a class="link" href={person.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="link" href={person.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+</footer>

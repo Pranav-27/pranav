@@ -1,0 +1,55 @@
+---
+import { person, tags, deployLog } from "../data/site";
+const typeColor: Record<string, string> = {
+  feat: "text-emerald-700",
+  fix: "text-rose-600",
+  sec: "text-violet-700",
+  perf: "text-sky-700",
+  ci: "text-amber-700",
+};
+---
+
+<section id="top" class="flex min-h-svh items-center" style="padding-top: calc(var(--nav) + 48px); padding-bottom: 64px">
+  <div class="wrap grid items-center gap-12 lg:grid-cols-12 lg:gap-6">
+    <div data-enter class="flex flex-col items-start gap-6 lg:col-span-6">
+      <p class="inline-flex items-center gap-2 rounded-full border border-hair bg-surface px-4 py-1.5 text-sm font-medium">
+        <span class="dot-live size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+        {person.status}
+      </p>
+      <h1 class="h1">Software engineer building backend systems and AI tools</h1>
+      <p class="lead">
+        I'm {person.name}, a software engineer at Prudential Financial, where I build and maintain the backend services, data pipelines and cloud migrations behind our individual life insurance platform, and in my own time I build AI tools on AWS and GCP.
+      </p>
+      <ul class="flex flex-wrap gap-2" aria-label="Focus areas">
+        {tags.map((t) => <li class="chip">{t}</li>)}
+      </ul>
+      <div class="btn-row w-full">
+        <a class="btn btn--primary" href="#contact" data-contact-open>Email me</a>
+        <a class="btn btn--secondary" href="/resume">Read my resume</a>
+      </div>
+      <p class="flex gap-6 text-base">
+        <a class="link" href={person.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="link" href={person.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </p>
+    </div>
+
+    <div class="lg:col-span-6 lg:col-start-7" data-enter>
+      <div role="img" aria-label="Deploy log of recent shipped work: database migration, cloud feed migration, payments API hardening, 200 vulnerabilities fixed, ECS Fargate migration, CI/CD pipelines" class="card card--lift !p-0 overflow-hidden">
+        <div class="flex items-center gap-2 border-b border-hair bg-surface px-5 py-3 text-sm font-medium">
+          <span class="size-2.5 rounded-full bg-[#ff5f57]"></span><span class="size-2.5 rounded-full bg-[#febc2e]"></span><span class="size-2.5 rounded-full bg-[#28c840]"></span>
+          <span class="ml-3 font-mono text-[13px]">{deployLog.title}</span>
+        </div>
+        <ol class="@container flex flex-col divide-y divide-hair font-mono text-[14px]">
+          {deployLog.entries.map((e) => (
+            <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-3.5">
+              <span class="shrink-0 text-amber-600">{e.hash}</span>
+              {e.head && <span class="shrink-0 text-xs font-medium"><span class="text-sky-700">(HEAD → </span><span class="text-emerald-700">main</span><span class="text-sky-700">)</span></span>}
+              <span class="order-last min-w-0 basis-full @lg:order-none @lg:flex-1 @lg:basis-0"><span class={`font-medium ${typeColor[e.type]}`}>{e.type}:</span> {e.msg}</span>
+              {e.metric && <span class={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${e.head ? "border border-ink bg-mint" : "bg-mint/50"}`}>{e.metric}</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

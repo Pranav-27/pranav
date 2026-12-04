@@ -1,0 +1,40 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { person, experience, projects, resume, skills } from "../data/site";
+---
+
+<Layout title={`Resume: ${person.name}`} description={resume.summary}>
+  <main id="top" class="mx-auto max-w-3xl px-6 py-12 print:py-0">
+    <header class="border-b border-hair pb-6">
+      <h1 class="text-4xl font-medium tracking-tight">{person.name}</h1>
+      <p class="mt-1 text-lg">{person.role}, {person.location}</p>
+      <p class="mt-2 text-base"><a class="link" href={person.github} target="_blank" rel="noopener noreferrer">GitHub</a> · <a class="link" href={person.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a class="link" href="/#contact" data-contact-open>Email me</a></p>
+    </header>
+    <section class="mt-8"><h2 class="text-xl font-medium">Summary</h2><p class="mt-2 text-base">{resume.summary}</p></section>
+    <section class="mt-8">
+      <h2 class="text-xl font-medium">Experience</h2>
+      {experience.map((e) => (
+        <div class="mt-5">
+          <p class="text-base font-medium">{e.title}, {e.company} <span class="font-normal text-muted-foreground">({e.dates})</span></p>
+          <ul class="mt-2 list-disc pl-5 text-base">{e.bullets.map((b) => <li>{b}</li>)}</ul>
+        </div>
+      ))}
+    </section>
+    <section class="mt-8">
+      <h2 class="text-xl font-medium">Projects</h2>
+      {projects.map((p) => (
+        <div class="mt-5">
+          <p class="text-base font-medium">{p.title}</p>
+          <p class="mt-1 text-base">{p.summary}</p>
+          <ul class="mt-2 list-disc pl-5 text-base">{p.results.map((r) => <li>{r.value} {r.label}</li>)}</ul>
+        </div>
+      ))}
+    </section>
+    <section class="mt-8">
+      <h2 class="text-xl font-medium">Skills</h2>
+      <ul class="mt-2 text-base">{skills.map((s) => <li><strong class="font-medium">{s.title}:</strong> {s.content}</li>)}</ul>
+    </section>
+    <section class="mt-8"><h2 class="text-xl font-medium">Education</h2><p class="mt-2 text-base">{resume.education}</p></section>
+    <p class="mt-10 print:hidden"><a class="link" href="/">Back to the portfolio</a></p>
+  </main>
+</Layout>

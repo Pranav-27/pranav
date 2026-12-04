@@ -1,11 +1,33 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import Projects from "../components/Projects";
+import Moment from "../components/Moment.astro";
+import Experience from "../components/Experience.astro";
+import About from "../components/About.astro";
+import Toolbox from "../components/Toolbox.astro";
+import ResumeBlock from "../components/ResumeBlock.astro";
+import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
 ---
 
 <Layout>
-	<Welcome />
+  <Nav />
+  <main id="top-main">
+    <Hero />
+    <section id="work" class="section border-t border-hair">
+      <div class="wrap">
+        <h2 class="h2 mb-12">Selected projects. <span class="text-muted-foreground">Three builds, end to end.</span></h2>
+        <Projects client:load />
+      </div>
+    </section>
+    <Moment />
+    <Experience />
+    <About />
+    <Toolbox />
+    <ResumeBlock />
+    <Contact />
+  </main>
+  <Footer />
 </Layout>

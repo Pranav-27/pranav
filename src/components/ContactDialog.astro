@@ -1,0 +1,147 @@
+---
+// Contact form in a modal, opened by any element with [data-contact-open].
+// Sends through Web3Forms (https://web3forms.com). The access key lives in the
+// untracked .env file as PUBLIC_WEB3FORMS_KEY. Without a key, the "Email me"
+// links just jump to the contact section.
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
+---
+
+<dialog
+  id="contact-dialog"
+  data-key={accessKey}
+  aria-labelledby="contact-title"
+  class="m-auto w-[min(560px,calc(100vw-32px))] rounded-2xl border border-hair bg-white p-0 text-ink backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+>
+  <form class="flex flex-col gap-5 p-6 sm:p-8" data-contact-form novalidate>
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 id="contact-title" class="h3 !text-2xl">Send me a message</h2>
+        <p class="mt-1 text-base text-muted-foreground">I'll reply by email, usually within a day or two.</p>
+      </div>
+      <button type="button" class="btn btn--secondary !h-10 !w-10 shrink-0 !px-0" aria-label="Close" data-contact-close>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" /></svg>
+      </button>
+    </div>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="label !text-ink">Name</span>
+      <input name="name" type="text" required autocomplete="name" class="h-11 rounded-[10px] border border-hair bg-white px-3 text-base outline-none focus:border-ink" />
+    </label>
+    <label class="flex flex-col gap-1.5">
+      <span class="label !text-ink">Your email</span>
+      <input name="email" type="email" required autocomplete="email" class="h-11 rounded-[10px] border border-hair bg-white px-3 text-base outline-none focus:border-ink" />
+    </label>
+    <label class="flex flex-col gap-1.5">
+      <span class="label !text-ink">Message</span>
+      <textarea name="message" required rows="5" class="rounded-[10px] border border-hair bg-white px-3 py-2.5 text-base outline-none focus:border-ink"></textarea>
+    </label>
+
+    <!-- Spam honeypot: real people never see or fill this -->
+    <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm" role="status" aria-live="polite" data-contact-status></p>
+      <button type="submit" class="btn btn--primary" data-contact-submit>Send message</button>
+    </div>
+  </form>
+</dialog>
+
+<style is:global>
+  /* The backdrop is a pseudo-element, which Motion can't target, so it fades in CSS */
+  #contact-dialog::backdrop { transition: opacity .18s ease; }
+  #contact-dialog[open]::backdrop { animation: contact-backdrop .25s ease; }
+  #contact-dialog[data-closing]::backdrop { opacity: 0; }
+  @keyframes contact-backdrop { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    #contact-dialog::backdrop { animation: none !important; transition: none; }
+  }
+</style>
+
+<script>
+  import { animate, stagger } from "motion";
+
+  const dialog = document.querySelector<HTMLDialogElement>("#contact-dialog");
+  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+  const status = document.querySelector<HTMLElement>("[data-contact-status]");
+  const submit = document.querySelector<HTMLButtonElement>("[data-contact-submit]");
+  const key = dialog?.dataset.key;
+
+  function setStatus(text: string, ok = true) {
+    if (!status) return;
+    status.textContent = text;
+    status.style.color = ok ? "" : "#be123c";
+  }
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function openDialog() {
+    if (!dialog || !form) return;
+    dialog.showModal();
+    if (reducedMotion.matches) return;
+    // The card springs up, then its rows follow one after another
+    animate(dialog, { opacity: [0, 1], y: [32, 0], scale: [0.94, 1] }, { type: "spring", duration: 0.5, bounce: 0.28 });
+    animate(Array.from(form.children), { opacity: [0, 1], y: [12, 0] }, { delay: stagger(0.05, { startDelay: 0.08 }), duration: 0.3, ease: "easeOut" });
+  }
+
+  async function closeDialog() {
+    if (!dialog?.open || dialog.hasAttribute("data-closing")) return;
+    if (!reducedMotion.matches) {
+      dialog.setAttribute("data-closing", "");
+      const exit = animate(dialog, { opacity: 0, y: 16, scale: 0.96 }, { duration: 0.18, ease: "easeIn" });
+      // The timeout guarantees the dialog closes even if the animation never reports finishing
+      await Promise.race([exit.finished, new Promise((done) => setTimeout(done, 400))]);
+    }
+    dialog.close();
+    dialog.removeAttribute("data-closing");
+  }
+
+  if (dialog && form && key) {
+    document.querySelectorAll<HTMLElement>("[data-contact-open]").forEach((el) =>
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        setStatus("");
+        openDialog();
+        form.querySelector<HTMLInputElement>("input[name=name]")?.focus();
+      }),
+    );
+    dialog.querySelector("[data-contact-close]")?.addEventListener("click", closeDialog);
+    // Close when clicking the backdrop
+    dialog.addEventListener("click", (e) => e.target === dialog && closeDialog());
+    // Escape closes with the same exit animation
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeDialog();
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data.botcheck) return;
+      submit && (submit.disabled = true);
+      setStatus("Sending…");
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: key,
+            subject: `Portfolio message from ${data.name}`,
+            from_name: "Portfolio contact form",
+            name: data.name,
+            email: data.email,
+            message: data.message,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok || !json.success) throw new Error(json.message || "Send failed");
+        form.reset();
+        setStatus("Thanks, your message is on its way.");
+      } catch {
+        setStatus("Couldn't send. Please try again or use LinkedIn.", false);
+      } finally {
+        submit && (submit.disabled = false);
+      }
+    });
+  }
+</script>
